@@ -12,7 +12,9 @@
       <div class="input-group w-100">
         <%= form.label :moyen, class: "input-group-text" %>
         <%= form.select :moyen, PaiementRecu::MOYEN_PAIEMENT,
-          { include_blank: "Sélectionner" }, class: "form-select" %>
+          { include_blank: "Sélectionner" },
+          class: "form-select",
+          required: true %>
       </div>
 
       <%= custom_form_elements(form,

@@ -1,11 +1,13 @@
 class PaiementRecu < ApplicationRecord
   belongs_to :commande
 
-  validates :typepaiement, presence: :true
-  
   TYPE_PAIEMENT = ["prix", "caution"]
 
   MOYEN_PAIEMENT = ["carte bleue", "espèces", "chèque", "virement"]
+
+  validates :typepaiement, presence: :true
+  validates :moyen, presence: true
+  validates :moyen, inclusion: { in: MOYEN_PAIEMENT }, allow_blank: true
 
   scope :only_prix, -> { where(typepaiement: 'prix') }
   scope :only_caution, -> { where(typepaiement: 'caution') }

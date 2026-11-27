@@ -202,7 +202,7 @@ RSpec.describe CommandesHelper, type: :helper do
     end
 
     it "recu_caution and avoir_deduit match SQL when collections are loaded" do
-      PaiementRecu.create!(commande: eshop_commande, typepaiement: "caution", montant: 5, moyen: "CB")
+      PaiementRecu.create!(commande: eshop_commande, typepaiement: "caution", montant: 5, moyen: "carte bleue")
       AvoirRemb.create!(commande: eshop_commande, type_avoir_remb: "avoir", montant: 20)
 
       sql = Commande.find(eshop_commande.id)

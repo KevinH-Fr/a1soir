@@ -43,6 +43,19 @@ RSpec.describe StripeProductService do
 
       expect(Stripe::Product).to have_received(:create).with(hash_excluding(:images))
     end
+
+    it "skips creation when prixvente is missing or zero" do
+      produit.update_columns(prixvente: 0)
+      service = described_class.new(produit)
+
+      allow(Stripe::Product).to receive(:create)
+      allow(Stripe::Price).to receive(:create)
+
+      service.create_product_and_price
+
+      expect(Stripe::Product).not_to have_received(:create)
+      expect(Stripe::Price).not_to have_received(:create)
+    end
   end
 
   describe "#update_product_and_price" do
@@ -58,6 +71,41 @@ RSpec.describe StripeProductService do
       service.update_product_and_price
 
       expect(Stripe::Product).to have_received(:update).with("prod_existing", hash_including(images: []))
+    end
+
+    context "with force_price: true" do
+      let(:new_price) { double("Stripe::Price", id: "price_new_456") }
+
+      it "recreates the Price when Stripe amount differs from prixvente" do
+        produit.update_columns(prixvente: 80)
+        service = described_class.new(produit.reload)
+
+        allow(Stripe::Product).to receive(:update).and_return(stripe_product)
+        allow(Stripe::Price).to receive(:retrieve).and_return(double(unit_amount: 12_000))
+        allow(Stripe::Price).to receive(:update)
+        allow(Stripe::Price).to receive(:create).and_return(new_price)
+
+        service.update_product_and_price(force_price: true)
+
+        expect(Stripe::Price).to have_received(:update).with("price_existing", { active: false })
+        expect(Stripe::Price).to have_received(:create).with(hash_including(unit_amount: 8000))
+        expect(produit.reload.stripe_price_id).to eq("price_new_456")
+      end
+
+      it "does not recreate the Price when Stripe amount already matches" do
+        service = described_class.new(produit)
+
+        allow(Stripe::Product).to receive(:update).and_return(stripe_product)
+        allow(Stripe::Price).to receive(:retrieve).and_return(double(unit_amount: 4200))
+        allow(Stripe::Price).to receive(:update)
+        allow(Stripe::Price).to receive(:create)
+
+        service.update_product_and_price(force_price: true)
+
+        expect(Stripe::Price).not_to have_received(:update)
+        expect(Stripe::Price).not_to have_received(:create)
+        expect(produit.reload.stripe_price_id).to eq("price_existing")
+      end
     end
   end
 

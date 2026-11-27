@@ -159,7 +159,7 @@ class Admin::ProduitsController < Admin::ApplicationController
         end
       
       elsif @produit.save
-        if OnlineSales.available?
+        if OnlineSales.available? && @produit.eshop?
           StripeProductService.new(@produit).create_product_and_price
         end
         
@@ -210,7 +210,9 @@ class Admin::ProduitsController < Admin::ApplicationController
       
       elsif @produit.update(produit_params)
         if OnlineSales.available?
-          StripeProductService.new(@produit).update_product_and_price
+          # Passage e-shop : forcer l'alignement du Price sur prixvente (promos faites hors sync).
+          becoming_eshop = @produit.saved_change_to_eshop? && @produit.eshop?
+          StripeProductService.new(@produit).update_product_and_price(force_price: becoming_eshop)
         end
         
         admin_push_domain_toast!(flash.now, :produit, :updated)
@@ -362,8 +364,8 @@ class Admin::ProduitsController < Admin::ApplicationController
       end
   
       # Call Stripe Service outside the transaction
-      if OnlineSales.available?
-        StripeProductService.new(copy).create_product_and_price 
+      if OnlineSales.available? && copy.eshop?
+        StripeProductService.new(copy).create_product_and_price
       end
 
       admin_push_domain_toast!(flash, :produit, :duplicated)
