@@ -1,4 +1,18 @@
 module ArticlesHelper
+  # Type coché à l'affichage du formulaire article.
+  # Un article déjà enregistré, ou une saisie déjà choisie, n'est pas écrasé.
+  # Hors vente rapide, un produit à un seul prix impose ce type.
+  def article_form_locvente(article, produit, commande)
+    return article.locvente if article.persisted?
+    return article.locvente if article.locvente.present?
+    return commande_form_locvente(commande) if commande&.a_completer?
+
+    return "location" if produit&.location_seule?
+    return "vente" if produit&.vente_seule?
+
+    commande_form_locvente(commande)
+  end
+
   def retouche_service_produit
     @retouche_service_produit ||= Produit
       .joins(:categorie_produits)
@@ -80,7 +94,13 @@ module ArticlesHelper
     end
   end
 
-  
+  private
 
+  def commande_form_locvente(commande)
+    return "location" if commande&.is_location
+    return "vente" if commande&.is_vente
+
+    nil
+  end
 end
   

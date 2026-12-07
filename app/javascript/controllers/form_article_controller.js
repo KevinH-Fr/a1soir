@@ -72,6 +72,17 @@ export default class extends Controller {
 
   }
 
+  confirmMissingPrice(event) {
+    const raw = String(this.prixTarget.value ?? "").trim()
+    const prix = parseFloat(raw)
+    const missing = raw === "" || Number.isNaN(prix) || prix <= 0
+    if (!missing) return
+
+    if (!window.confirm("Cet article n'a pas de prix. Valider quand même ?")) {
+      event.preventDefault()
+    }
+  }
+
   changePrixLongueDuree() {
 
     const coefLongueDuree = this.coef_longue_dureeTarget.value;

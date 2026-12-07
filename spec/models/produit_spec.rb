@@ -179,6 +179,32 @@ RSpec.describe Produit do
     end
   end
 
+  describe "tarif exclusif" do
+    it "repère une location seule, y compris si le prix de vente est à zéro" do
+      produit = Produit.new(prixlocation: 40, prixvente: 0)
+
+      expect(produit.location_seule?).to be(true)
+      expect(produit.vente_seule?).to be(false)
+    end
+
+    it "repère une vente seule quand le prix de location est absent" do
+      produit = Produit.new(prixvente: 80, prixlocation: nil)
+
+      expect(produit.vente_seule?).to be(true)
+      expect(produit.location_seule?).to be(false)
+    end
+
+    it "ne force rien quand les deux prix sont positifs ou tous deux absents" do
+      les_deux = Produit.new(prixlocation: 40, prixvente: 80)
+      aucun = Produit.new(prixlocation: nil, prixvente: nil)
+
+      expect(les_deux.location_seule?).to be(false)
+      expect(les_deux.vente_seule?).to be(false)
+      expect(aucun.location_seule?).to be(false)
+      expect(aucun.vente_seule?).to be(false)
+    end
+  end
+
   describe "#update_today_availability" do
     let!(:client) { Client.create!(nom: "Client Test", propart: "particulier", intitule: Client::INTITULE_OPTIONS.first, mail: "client-avail@test.com") }
     let!(:profile) { Profile.create!(prenom: "Vendeur", nom: "Test") }

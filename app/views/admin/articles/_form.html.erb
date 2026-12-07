@@ -1,7 +1,9 @@
 <div class="card mx-2 my-0 light-beige-colored shadow-sm">
   <div class="card-body p-2 d-flex flex-column">
 
-  <%= form_with(model: article, url: article.persisted? ? admin_article_path(article) : admin_articles_path, method: article.persisted? ? :patch : :post, data: { turbo: true }) do |form| %>
+  <% locvente_form = article_form_locvente(article, @produit, @commande) %>
+
+  <%= form_with(model: article, url: article.persisted? ? admin_article_path(article) : admin_articles_path, method: article.persisted? ? :patch : :post, data: { turbo: true, controller: "form-article", action: "submit->form-article#confirmMissingPrice" }) do |form| %>
     <% if article.errors.any? %>
       <div style="color: red">
         <h2><%= admin_save_error_title(article) %></h2>
@@ -17,7 +19,7 @@
     <%= form.hidden_field :commande_id, value: session[:commande] %>
     <%= form.hidden_field :produit_id, value: @produit.id if @produit %>
 
-    <div data-controller="form-article">
+    <div>
     
       <%= form.hidden_field :is_new_article, value: (article.persisted? ? "false" : "true"),  
             data: { action: "change->form-article#checkIfNew", form_article_target: "is_new_article" } %>
@@ -38,15 +40,16 @@
         <div class="input-group input-group-sm my-1">
 
           <div class="form-check mx-2">
-            <%= form.radio_button :locvente, "location", checked: (article.persisted? ? article.is_location : @commande.is_location), 
-                class: "form-check-input", id: "flexRadioDefault1", autocomplete: "off", 
+            <%= form.radio_button :locvente, "location", checked: locvente_form == "location",
+                required: true,
+                class: "form-check-input", id: "flexRadioDefault1", autocomplete: "off",
                 data: { action: "change->form-article#setInitialPrice", form_article_target: "location" } %>
             <%= form.label :locvente_location, "Location", class: "form-check-label", for: "flexRadioDefault1" %>
           </div>
 
           <div class="form-check mx-2">
-            <%= form.radio_button :locvente, "vente", checked: (article.persisted? ? article.is_vente : @commande.is_vente), class: "form-check-input", 
-                id: "flexRadioDefault2", autocomplete: "off", 
+            <%= form.radio_button :locvente, "vente", checked: locvente_form == "vente", required: true,
+                class: "form-check-input", id: "flexRadioDefault2", autocomplete: "off",
                 data: { action: "change->form-article#setInitialPrice", form_article_target: "vente" } %>
             <%= form.label :locvente_vente, "Vente", class: "form-check-label", for: "flexRadioDefault2" %>
           </div>

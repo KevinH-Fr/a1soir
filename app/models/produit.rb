@@ -254,6 +254,15 @@ class Produit < ApplicationRecord
     ancien_prixvente.present? && ancien_prixvente > 0 && prixvente.present? && prixvente < ancien_prixvente
   end
 
+  # Un seul tarif strictement positif : nil et 0 comptent comme absents.
+  def location_seule?
+    prixlocation.to_f > 0 && prixvente.to_f <= 0
+  end
+
+  def vente_seule?
+    prixvente.to_f > 0 && prixlocation.to_f <= 0
+  end
+
   # Trouve des produits similaires basés sur les catégories communes ou la même couleur
   # Utilise SimilarProductsService pour la logique métier
   def similar_products(limit: 4)
